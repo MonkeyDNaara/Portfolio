@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import ProjectCard from "../components/ProjectCard.jsx";
 import { SkeletonGrid } from "../components/ProjectSkeleton.jsx";
 import Stack3D from "../components/Stack3D.jsx";
+import { homeLayout, homeProjects } from "../homeLayout.js";
 import { useLanguage } from "../i18n/LanguageProvider.jsx";
 import { usePublishedProjects } from "../projects.jsx";
 
@@ -10,10 +11,8 @@ export default function Home() {
   const { t } = useLanguage();
   const { projects, error } = usePublishedProjects();
   const loading = !projects && !error;
-  // Featured projects first; if none are featured yet, show the first three.
-  const list = projects || [];
-  const featured = list.filter((p) => p.featured);
-  const shown = (featured.length ? featured : list).slice(0, 3);
+  // Featured projects (max. 6); if none are featured yet, the first three.
+  const shown = homeProjects(projects || []);
 
   return (
     <>
@@ -58,7 +57,7 @@ export default function Home() {
           {loading ? (
             <SkeletonGrid count={3} bento />
           ) : (
-            <div className={shown.length === 3 ? "bento" : "project-grid"}>
+            <div className={homeLayout(shown.length)}>
               {shown.map((p) => (
                 <ProjectCard key={p.id} project={p} />
               ))}
